@@ -1,0 +1,81 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background: transparent;
+  color: white;
+  overflow: hidden;
+  user-select: none;
+  font-family: "Segoe UI", sans-serif;
+}
+
+input[type="range"] {
+  accent-color: white;
+}
+
+img {
+  -webkit-user-drag: none;
+}
+
+/* Scroll fino del catálogo (home) */
+.home-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
+}
+.home-scroll::-webkit-scrollbar {
+  width: 10px;
+}
+.home-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.home-scroll::-webkit-scrollbar-thumb {
+  border: 3px solid #09090f;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+}
+.home-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Desplegables nativos: la lista de opciones la pinta el motor del WebView con
+   el tema del sistema (gris claro sobre fondo oscuro). `color-scheme: dark`
+   oscurece esa lista y las opciones se colorean con el morado de la app. */
+select {
+  color-scheme: dark;
+}
+
+select option {
+  background-color: #1a1030;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* Chromium pinta el elemento elegido con el color de selección del sistema;
+   este gradiente (en vez de background-color) es lo que respeta el override. */
+select option:checked {
+  background-image: linear-gradient(0deg, #4c1d95 0%, #4c1d95 100%);
+  color: #ffffff;
+}
+
+/* Carruseles sin barra visible */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Barra de carga de la pantalla de bienvenida. */
+@keyframes splash-bar {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(310%);
+  }
+}

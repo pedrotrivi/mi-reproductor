@@ -1,0 +1,23 @@
+node_modules
+dist
+src-tauri/target
+src-tauri/gen
+# Binarios de libmpv: se descargan con `npm run setup:lib`
+src-tauri/lib/*.dll
+src-tauri/lib/*.so
+src-tauri/lib/*.dylib
+src-tauri/lib/temp
+*.log
+.DS_Store
+
+# Secretos y datos locales. Nunca van al repositorio.
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite-journal
+__pycache__/
+*.pyc
+*.mp4
+*.mkv
+headers.txt
