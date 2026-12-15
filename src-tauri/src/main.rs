@@ -34,8 +34,8 @@ struct AppState {
 }
 
 impl AppState {
-    /// Secreto de este usuario de Windows. El `.env` es un atajo de desarrollo:
-    /// en release llega vacío y cada PC configura lo suyo en Ajustes.
+    /// Secreto de este usuario de Windows. El `.env` solo existe en desarrollo:
+    /// el instalable y el portable lo reciben vacío y no llevan claves dentro.
     fn secret(&self, id: &str) -> Option<String> {
         secrets::get(id).or_else(|| {
             if let Some(provider) = Provider::from_id(id) {
@@ -283,7 +283,7 @@ async fn probe_stream(url: &str) -> Result<(), ProbeFailure> {
     let response = client
         .get(url)
         .header(reqwest::header::RANGE, "bytes=0-63")
-        .header(reqwest::header::USER_AGENT, "TRVideos/0.1")
+        .header(reqwest::header::USER_AGENT, "Nebula/0.1")
         .send()
         .await
         .map_err(|err| {
@@ -1586,7 +1586,7 @@ mod tests {
     use super::{probe_stream, ProbeFailure};
 
     /// Diagnóstico manual contra enlaces reales del proveedor:
-    /// `$env:PROBE_URL="https://…"; cargo test --bin TRVL sondea -- --ignored --nocapture`
+    /// `$env:PROBE_URL="https://…"; cargo test --bin Nebula sondea -- --ignored --nocapture`
     #[tokio::test]
     #[ignore = "requiere PROBE_URL"]
     async fn sondea_un_enlace_real() {

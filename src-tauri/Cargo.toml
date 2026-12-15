@@ -1,7 +1,7 @@
 [package]
 name = "trvideos"
 version = "0.1.0"
-description = "TRVideos — reproductor 4K HDR con OSD, libmpv y proxy de streaming"
+description = "Nebula — reproductor 4K HDR con OSD, libmpv y proxy de streaming"
 edition = "2021"
 rust-version = "1.77"
 
@@ -41,8 +41,8 @@ tokio = { version = "1", features = ["rt", "macros", "time"] }
 default = ["custom-protocol"]
 custom-protocol = ["tauri/custom-protocol"]
 
-# El ejecutable visible es TRVL.exe (los accesos directos y la carpeta de
+# El ejecutable visible es Nebula.exe (los accesos directos y la carpeta de
 # instalación también). El crate sigue llamándose `trvideos`.
 [[bin]]
-name = "TRVL"
+name = "Nebula"
 path = "src/main.rs"

@@ -56,12 +56,12 @@ export function Splash({ ready }: { ready: boolean }) {
 
       <div className="relative flex h-full flex-col items-center justify-center gap-6">
         <div className="h-24 w-24 overflow-hidden rounded-3xl shadow-[0_24px_70px_rgba(0,0,0,0.75)] ring-1 ring-white/15">
-          <img src={logo} alt="TRVideos" draggable={false} className="h-full w-full object-cover" />
+          <img src={logo} alt="Nebula" draggable={false} className="h-full w-full object-cover" />
         </div>
 
         <div className="text-center">
           <p className="text-[26px] font-bold tracking-[0.18em] text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.8)]">
-            TRVideos
+            Nebula
           </p>
           <p className="mt-2 text-[10px] font-medium uppercase tracking-[0.34em] text-indigo-300/80">
             4K · HDR · Atmos

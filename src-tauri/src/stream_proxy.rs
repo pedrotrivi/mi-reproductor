@@ -502,7 +502,7 @@ pub fn resolve_lazy_url(url: &str) -> Result<String, String> {
         if !is_lazy_playback(&current) {
             break;
         }
-        let response = agent.get(&current).set("User-Agent", "TRVideos/0.1").call();
+        let response = agent.get(&current).set("User-Agent", "Nebula/0.1").call();
         match response {
             Ok(response) => {
                 let settled = response.get_url().to_string();
@@ -775,7 +775,7 @@ fn fetch_once(agent: &ureq::Agent, upstream: &str, offset: u64, size: usize) -> 
     let response = agent
         .get(upstream)
         .set("Range", &format!("bytes={offset}-{end}"))
-        .set("User-Agent", "TRVideos/0.1")
+        .set("User-Agent", "Nebula/0.1")
         .call();
 
     let response = match response {
@@ -1638,7 +1638,7 @@ mod tests {
             match agent
                 .get(&url)
                 .set("Range", range)
-                .set("User-Agent", "TRVideos/0.1")
+                .set("User-Agent", "Nebula/0.1")
                 .call()
             {
                 Ok(response) => println!(

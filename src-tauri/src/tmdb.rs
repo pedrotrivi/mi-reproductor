@@ -9,7 +9,7 @@ use std::time::Duration;
 
 const API: &str = "https://api.themoviedb.org/3";
 const LANGUAGE: &str = "es-ES";
-const AGENT: &str = "TRVideos/0.1";
+const AGENT: &str = "Nebula/0.1";
 
 pub fn is_token(key: &str) -> bool {
     key.starts_with("eyJ")

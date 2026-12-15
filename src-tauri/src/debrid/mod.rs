@@ -144,7 +144,7 @@ pub(crate) struct Candidate {
 
 fn client(timeout_secs: u64) -> Result<reqwest::Client, String> {
     reqwest::Client::builder()
-        .user_agent("TRVideos/0.1")
+        .user_agent("Nebula/0.1")
         .connect_timeout(std::time::Duration::from_secs(10))
         .timeout(std::time::Duration::from_secs(timeout_secs))
         .build()

@@ -1,4 +1,4 @@
-# TRVL
+# Nebula
 
 Reproductor de escritorio personal para Windows. Sirve para ver en el PC las copias que ya tienes: archivos en local o enlaces de tu propia nube.
 

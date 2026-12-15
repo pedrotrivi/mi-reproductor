@@ -13,7 +13,7 @@ use serde_json::Value;
 use std::fmt;
 use std::time::Duration;
 
-const AGENT: &str = "TRVideos";
+const AGENT: &str = "Nebula";
 const API: &str = "https://api.alldebrid.com/v4.1";
 const POLL: Duration = Duration::from_secs(5);
 const MAX_POLLS: usize = 60;

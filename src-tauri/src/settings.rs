@@ -1,8 +1,11 @@
 //! Preferencias por usuario de Windows, sin secretos.
 //!
 //! Se guardan en `app_config_dir()/settings.json` (en Windows,
-//! `%APPDATA%\com.mireproductor.app`). Las API keys viven en `secrets.rs`.
+//! `%APPDATA%\com.trvideos.desktop`). Las API keys viven en `secrets.rs`.
 //! La escritura es atómica (temporal + rename) para no dejar un JSON a medias.
+//!
+//! Una build de desarrollo usa `settings.dev.json` y no hereda el fichero de
+//! la app instalada ni el de `com.mireproductor.app`.
 
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
@@ -489,6 +492,14 @@ fn slug(value: &str) -> String {
     }
 }
 
+fn settings_file_name() -> &'static str {
+    if cfg!(debug_assertions) {
+        "settings.dev.json"
+    } else {
+        "settings.json"
+    }
+}
+
 pub fn path(app: &AppHandle) -> Result<PathBuf, String> {
     let dir = app
         .path()
@@ -496,7 +507,7 @@ pub fn path(app: &AppHandle) -> Result<PathBuf, String> {
         .map_err(|err| format!("no encuentro la carpeta de configuración: {err}"))?;
     std::fs::create_dir_all(&dir)
         .map_err(|err| format!("no pude crear «{}»: {err}", dir.display()))?;
-    Ok(dir.join("settings.json"))
+    Ok(dir.join(settings_file_name()))
 }
 
 /// Carpeta de la app anterior al renombrado (`mi-reproductor`). Existe solo para
@@ -505,7 +516,8 @@ const LEGACY_DIR: &str = "com.mireproductor.app";
 
 /// Si todavía no hay ajustes con el identificador nuevo, hereda los del antiguo.
 fn inherit_legacy_settings(app: &AppHandle, file: &std::path::Path) {
-    if file.exists() {
+    // El clon en modo desarrollo arranca con los valores de fábrica.
+    if cfg!(debug_assertions) || file.exists() {
         return;
     }
     let Ok(dir) = app.path().app_config_dir() else {

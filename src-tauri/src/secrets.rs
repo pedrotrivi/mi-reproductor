@@ -4,15 +4,30 @@
 //! nada de aquí viaja a otros equipos. El webview nunca recibe el valor en
 //! claro, solo `secret_status` con la máscara.
 //!
-//! En builds de desarrollo, si el Credential Manager no tiene nada, se consulta
-//! el `.env` como atajo. En release `env_config::load` devuelve vacío.
+//! En builds de desarrollo, si el almacén de desarrollo no tiene nada, se
+//! consulta el `.env` del proyecto. El instalable y el portable no leen ningún
+//! `.env`: `env_config::load` llega vacío y el binario no incluye las claves.
+//!
+//! El modo desarrollo no lee ni escribe el almacén de la app instalada. Un
+//! clon de GitHub abierto con `tauri dev` en el mismo PC empieza sin cuentas.
 
 use keyring::{Entry, Error};
 
-/// Nombre del servicio en el Credential Manager (igual que el identifier).
-const SERVICE: &str = "com.trvideos.desktop";
-/// Servicio de la versión anterior al renombrado: sus secretos se heredan.
+/// Almacén de la app instalada.
+const RELEASE_SERVICE: &str = "com.trvideos.desktop";
+/// Almacén aparte para `tauri dev` y los tests. No hereda las cuentas instaladas.
+const DEV_SERVICE: &str = "com.trvideos.desktop.dev";
+/// Servicio de la versión anterior al renombrado: sus secretos se heredan
+/// solo en la app instalada, nunca en desarrollo.
 const LEGACY_SERVICE: &str = "com.mireproductor.app";
+
+fn service_name() -> &'static str {
+    if cfg!(debug_assertions) {
+        DEV_SERVICE
+    } else {
+        RELEASE_SERVICE
+    }
+}
 
 pub const TMDB: &str = "tmdb";
 pub const NEWZNAB: &str = "newznab";
@@ -28,7 +43,8 @@ pub fn catalog_token_id(profile_id: &str) -> String {
 }
 
 fn entry(id: &str) -> Result<Entry, String> {
-    Entry::new(SERVICE, id).map_err(|err| format!("no pude abrir el almacén de credenciales: {err}"))
+    Entry::new(service_name(), id)
+        .map_err(|err| format!("no pude abrir el almacén de credenciales: {err}"))
 }
 
 /// Lee un secreto guardado por este usuario de Windows, si existe.
@@ -46,7 +62,13 @@ pub fn get(id: &str) -> Option<String> {
 
 /// Hereda el secreto del servicio antiguo (`mi-reproductor`) la primera vez,
 /// para que el renombrado no obligue a reconectar las cuentas.
+///
+/// En desarrollo no se hereda nada: ni el almacén viejo ni el de la app
+/// instalada. Si no, un clon abierto en este PC aparecería ya conectado.
 fn inherit_legacy(id: &str) -> Option<String> {
+    if cfg!(debug_assertions) {
+        return None;
+    }
     let old = Entry::new(LEGACY_SERVICE, id).ok()?;
     let value = old.get_password().ok()?.trim().to_string();
     if value.is_empty() {
@@ -106,6 +128,17 @@ mod tests {
         set(&id, "algo").expect("guardar");
         set(&id, "   ").expect("vaciar");
         assert!(get(&id).is_none());
+    }
+
+    #[test]
+    fn el_desarrollo_no_comparte_almacen_con_la_app_instalada() {
+        assert_ne!(DEV_SERVICE, RELEASE_SERVICE);
+        assert_ne!(DEV_SERVICE, LEGACY_SERVICE);
+        if cfg!(debug_assertions) {
+            assert_eq!(service_name(), DEV_SERVICE);
+        } else {
+            assert_eq!(service_name(), RELEASE_SERVICE);
+        }
     }
 
     #[test]

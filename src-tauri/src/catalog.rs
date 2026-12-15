@@ -129,7 +129,7 @@ async fn download_page(
     cache_dir: Option<&std::path::Path>,
 ) -> Result<String, String> {
     let client = reqwest::Client::builder()
-        .user_agent("TRVideos/0.1")
+        .user_agent("Nebula/0.1")
         .connect_timeout(Duration::from_secs(10))
         .timeout(Duration::from_secs(30))
         .build()

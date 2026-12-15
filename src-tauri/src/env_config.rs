@@ -1,7 +1,12 @@
 //! Lectura del `.env` del proyecto sin dependencias externas.
 //!
-//! Busca el primer `.env` en: la variable `MI_REPRODUCTOR_ENV`, el directorio
-//! actual y sus padres, el padre del `Cargo.toml` y los ancestros del ejecutable.
+//! Solo en desarrollo. Busca el primer `.env` en: la variable
+//! `MI_REPRODUCTOR_ENV`, el directorio actual si está dentro del proyecto, la
+//! raíz del proyecto y los ancestros del ejecutable que sigan dentro del
+//! proyecto. No sube a carpetas padre.
+//!
+//! El instalable y el portable no ejecutan esta búsqueda: `load` devuelve vacío
+//! y ninguna clave entra en el .exe.
 //! No modifica el entorno del proceso: las variables quedan en esta estructura,
 //! así que nada se filtra a procesos hijos (ffmpeg, mpv) ni a otras librerías.
 
@@ -22,10 +27,15 @@ impl EnvFile {
 }
 
 pub fn load() -> EnvFile {
-    // En la build que se distribuye no leemos ningún `.env`: cada PC guarda sus
-    // cuentas con su usuario de Windows (Ajustes → Servicios). El `.env` queda
-    // como atajo de desarrollo, salvo que se indique una ruta explícita.
-    if !cfg!(debug_assertions) && std::env::var("MI_REPRODUCTOR_ENV").is_err() {
+    // Instalador y portable se compilan sin `debug_assertions`. No abren ningún
+    // `.env`, ni aunque exista `MI_REPRODUCTOR_ENV` o un fichero junto al .exe:
+    // las claves no forman parte del binario. Cada PC las guarda después, en
+    // el Administrador de credenciales de su usuario.
+    load_with(cfg!(debug_assertions))
+}
+
+fn load_with(read_env_file: bool) -> EnvFile {
+    if !read_env_file {
         return EnvFile {
             vars: HashMap::new(),
             path: None,
@@ -45,19 +55,24 @@ pub fn load() -> EnvFile {
     }
 }
 
+fn project_root() -> &'static Path {
+    let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
+    manifest.parent().unwrap_or(manifest)
+}
+
 fn candidates() -> Vec<PathBuf> {
+    let root = project_root();
     let mut out = Vec::new();
     if let Ok(explicit) = std::env::var("MI_REPRODUCTOR_ENV") {
         out.push(PathBuf::from(explicit));
     }
     if let Ok(cwd) = std::env::current_dir() {
-        push_ancestors(&mut out, &cwd);
+        push_within(&mut out, &cwd, root);
     }
-    let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
-    push_ancestors(&mut out, manifest.parent().unwrap_or(manifest));
+    push_within(&mut out, root, root);
     if let Ok(exe) = std::env::current_exe() {
         if let Some(dir) = exe.parent() {
-            push_ancestors(&mut out, dir);
+            push_within(&mut out, dir, root);
         }
     }
     let mut seen = std::collections::HashSet::new();
@@ -65,10 +80,17 @@ fn candidates() -> Vec<PathBuf> {
     out
 }
 
-fn push_ancestors(out: &mut Vec<PathBuf>, start: &Path) {
+/// Añade `<dir>/.env` desde `start` hacia arriba, y se detiene en `root`.
+fn push_within(out: &mut Vec<PathBuf>, start: &Path, root: &Path) {
     let mut dir = Some(start);
     while let Some(current) = dir {
+        if !current.starts_with(root) {
+            break;
+        }
         out.push(current.join(".env"));
+        if current == root {
+            break;
+        }
         dir = current.parent();
     }
 }
@@ -131,6 +153,33 @@ mod tests {
             Some("con espacios")
         );
         assert_eq!(vars.get("OTRA").map(String::as_str), Some("valor"));
+    }
+
+    #[test]
+    fn el_instalable_no_lee_ningun_env() {
+        let env = load_with(false);
+        assert!(env.path.is_none());
+        assert!(env.get("ALLDEBRID_API_KEY").is_none());
+        assert!(env.get("TORBOX_API_KEY").is_none());
+        assert!(env.get("TMDB_API_KEY").is_none());
+        assert!(env.get("VITE_TMDB_API_KEY").is_none());
+        assert!(env.vars.is_empty());
+    }
+
+    #[test]
+    fn no_lee_un_env_fuera_del_proyecto() {
+        let root = Path::new(r"C:\nebula\mi-reproductor");
+        let mut out = Vec::new();
+        push_within(&mut out, Path::new(r"C:\nebula"), root);
+        assert!(out.is_empty());
+        push_within(&mut out, root.join("src-tauri").as_path(), root);
+        assert_eq!(
+            out,
+            vec![
+                root.join("src-tauri").join(".env"),
+                root.join(".env"),
+            ]
+        );
     }
 
     #[test]

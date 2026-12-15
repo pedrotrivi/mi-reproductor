@@ -193,7 +193,7 @@ pub fn parse_folder(value: &str) -> Result<(Site, String), String> {
 
 fn client() -> Result<reqwest::Client, String> {
     reqwest::Client::builder()
-        .user_agent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) TRVideos/0.1")
+        .user_agent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) Nebula/0.1")
         .connect_timeout(Duration::from_secs(10))
         .timeout(Duration::from_secs(45))
         .build()

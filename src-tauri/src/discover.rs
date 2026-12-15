@@ -29,7 +29,7 @@ const PEERFLIX: &str = "https://addon.peerflix.mov";
 const COMET_HOST: &str = "https://comet.elfhosted.com";
 const TORZ_HOST: &str = "https://stremthru.elfhosted.com/stremio/torz";
 const MEDIAFUSION_PUBLIC: &str = "https://mediafusion.elfhosted.com";
-const AGENT: &str = "TRVideos/0.1";
+const AGENT: &str = "Nebula/0.1";
 const MAX_TITLES: usize = 8;
 /// Tope de LAT/VO antes de la caché. ES y MULTI no entran en este recorte.
 const MAX_CANDIDATES: usize = 200;
@@ -3814,7 +3814,7 @@ mod tests {
     }
 
     /// Diagnóstico contra las APIs reales, con las claves del `.env`:
-    /// `cargo test --bin TRVL real -- --ignored --nocapture`
+    /// `cargo test --bin Nebula real -- --ignored --nocapture`
     fn claves() -> (String, String) {
         let env = crate::env_config::load();
         let tmdb = env.get("TMDB_API_KEY").map(str::to_string).expect("falta TMDB_API_KEY");
@@ -3911,7 +3911,7 @@ mod tests {
     }
 
     /// Diagnóstico del reparto por resolución contra las APIs reales:
-    /// `cargo test --bin TRVL reparto -- --ignored --nocapture`
+    /// `cargo test --bin Nebula reparto -- --ignored --nocapture`
     #[tokio::test]
     #[ignore = "llama a TMDB, Torrentio y TorBox"]
     async fn reparto_real_por_resolucion() {

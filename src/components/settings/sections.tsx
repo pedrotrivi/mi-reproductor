@@ -195,7 +195,11 @@ export function ServicesSection() {
     <section>
       <SectionHeader
         title="Servicios"
-        description="Conecta tus cuentas. Cada clave se guarda en el Administrador de credenciales de Windows, solo en este PC y solo para tu usuario: el instalador no lleva ninguna y no se comparte con otros equipos."
+        description={
+          import.meta.env.DEV
+            ? "Modo desarrollo: este perfil no hereda los servicios ni las API keys de la app instalada. Las claves que guardes aquí viven en un almacén aparte. El .env de esta carpeta es un atajo local y no viaja con el repositorio."
+            : "Conecta tus cuentas. Cada clave se guarda en el Administrador de credenciales de Windows, solo en este PC y solo para tu usuario: el instalador no lleva ninguna y no se comparte con otros equipos."
+        }
       />
 
       <div className="space-y-4">
@@ -1029,7 +1033,7 @@ export function CatalogSection() {
             }
             className="rounded border-white/20 bg-black/40"
           />
-          Activar catálogo Nebula en TRVL
+          Activar catálogo Nebula
         </label>
 
         <div className="mb-3 flex flex-wrap items-end gap-2">
@@ -1662,7 +1666,7 @@ export function AboutSection() {
     <section>
       <SectionHeader
         title="Acerca de"
-        description="TRVideos: reproductor 4K HDR con libmpv, catálogo TMDB y resolución de magnets vía AllDebrid, Real-Debrid o TorBox."
+        description="Nebula: reproductor 4K HDR con libmpv, catálogo TMDB y resolución de magnets vía AllDebrid, Real-Debrid o TorBox."
       />
 
       <Card>

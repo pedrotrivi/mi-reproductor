@@ -43,7 +43,7 @@ const PROBE_SIZE: &str = "3M";
 const ANALYZE_DURATION: &str = "3000000";
 const FFPROBE_EXE: &str = if cfg!(windows) { "ffprobe.exe" } else { "ffprobe" };
 /// User-Agent de las peticiones: algunos CDN bloquean el de ffmpeg.
-const AGENT: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 TRVideos/0.1";
+const AGENT: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Nebula/0.1";
 /// Cada sondeo con libmpv usa un identificador propio (no toca al reproductor).
 static PROBE_SEQ: AtomicU64 = AtomicU64::new(0);
 /// Cada cuánto se pregunta a libmpv por las pistas ya demuxeables.
